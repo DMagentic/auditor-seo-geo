@@ -53,6 +53,26 @@ Después de clonar el repositorio e instalar las dependencias, abre **una** de e
 | **Codex** | Selecciona la carpeta en la app de Codex o ejecuta `codex` en la terminal. [Documentación de Codex CLI](https://developers.openai.com/codex/cli) |
 | **Claude Code** | Ejecuta `claude` en la terminal. [Inicio rápido de Claude Code](https://code.claude.com/docs/en/quickstart) |
 
+### Comandos rápidos
+
+Desde la carpeta del auditor, con las dependencias ya instaladas y el asistente de tu elección configurado. Cambia `www.dmagentic.es` por el dominio HTTPS final que quieres analizar.
+
+**Codex**
+
+~~~sh
+codex 'Ejecuta node cli.mjs www.dmagentic.es --json, guarda la salida en informe.json y resume las tres revisiones prioritarias con su evidencia. No modifiques la web.'
+~~~
+
+**Claude Code**
+
+~~~sh
+claude 'Ejecuta node cli.mjs www.dmagentic.es --json, guarda la salida en informe.json y resume las tres revisiones prioritarias con su evidencia. No modifiques la web.'
+~~~
+
+Si el asistente no tiene acceso de red, genera el JSON desde tu terminal con el comando de arriba y pídele que lea el archivo.
+
+### Prompt detallado para la app o el chat
+
 Copia este encargo y sustituye el dominio por el tuyo:
 
 ~~~text
