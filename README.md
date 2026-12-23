@@ -1,22 +1,76 @@
+<p align="center">
+  <a href="https://www.dmagentic.es/recursos/auditor-seo/">
+    <img src="https://www.dmagentic.es/assets/og/recursos-auditor-seo.jpg" alt="Auditor SEO y GEO de DM Agentic" width="720">
+  </a>
+</p>
+
 # Auditor SEO y GEO de DM Agentic
 
-Analiza la portada de un dominio público y explica qué conviene revisar para que buscadores y asistentes de IA puedan interpretar la página. Incluye 22 comprobaciones de metadatos, indexabilidad, enlaces, datos estructurados y otras señales de una portada.
+**Descubre qué pueden leer los buscadores en tu portada y qué conviene revisar primero.** Ejecuta 22 comprobaciones y llévate un informe legible o un JSON para analizar con tu agente de código.
 
-## Uso
+[**Probar en el navegador**](https://www.dmagentic.es/recursos/auditor-seo/) · [Empezar en terminal](#inicio-rápido) · [Usar con Codex o Claude Code](#usar-con-codex-o-claude-code) · [Ver el estudio de 474 webs](https://www.dmagentic.es/recursos/estudio-webs-negocios-locales-ia/)
 
-Requiere Node.js 22 o superior.
+## Qué comprueba
 
-```sh
+| Comprueba | Te ayuda a detectar |
+| --- | --- |
+| Indexación y rastreo | Directivas de indexación, versión principal, mapa del sitio y reglas para robots de búsqueda, incluidos algunos de IA. |
+| Contenido de la portada | Título, descripción, encabezados, idioma, textos alternativos y navegación. |
+| Identidad y contexto | Datos estructurados, nombre y dominio de la empresa, perfiles oficiales y señales que requieren revisión manual. |
+
+## Inicio rápido
+
+Necesitas Git y **Node.js 22 o superior**. El comando usa el dominio HTTPS final, sin rutas ni puertos.
+
+~~~sh
+git clone https://github.com/DMagentic/auditor-seo-geo.git
+cd auditor-seo-geo
 npm ci --ignore-scripts
 node cli.mjs www.dmagentic.es
+~~~
+
+Ejemplo de salida real al auditar la web de DM Agentic:
+
+~~~text
+Auditoría de portada · www.dmagentic.es
+[Correcto] Título: Hay un título en la cabecera.
+[Correcto] Encabezado principal: Hay un H1.
+[Correcto] Identidad de empresa: Hay nombre y la URL coincide con el dominio consultado.
+~~~
+
+Para guardar el informe completo en JSON:
+
+~~~sh
 node cli.mjs www.dmagentic.es --json > informe.json
-npm test
-```
+~~~
 
-Usa el dominio HTTPS final. La herramienta consulta como máximo la portada, robots.txt y el sitemap principal. Respeta las directivas para su identificador, no sigue redirecciones y no ejecuta JavaScript de la página. Los elementos que requieren interpretación se indican para revisión manual. El informe no mide posiciones, tráfico ni citas en respuestas de IA.
+## Usar con Codex o Claude Code
 
-Si prefieres utilizar el navegador, tienes la [versión web del auditor](https://www.dmagentic.es/recursos/auditor-seo/). Consulta también el [estudio de 474 portadas de negocios locales](https://www.dmagentic.es/recursos/estudio-webs-negocios-locales-ia/) para ver cómo interpretamos los datos y sus límites.
+Después de clonar el repositorio e instalar las dependencias, abre **una** de estas herramientas desde la carpeta del auditor:
 
-## Autor
+| Herramienta | Cómo abrirla |
+| --- | --- |
+| **Codex** | Selecciona la carpeta en la app de Codex o ejecuta `codex` en la terminal. [Documentación de Codex CLI](https://developers.openai.com/codex/cli) |
+| **Claude Code** | Ejecuta `claude` en la terminal. [Inicio rápido de Claude Code](https://code.claude.com/docs/en/quickstart) |
 
-[DM Agentic](https://www.dmagentic.es/) · Consultoría, automatización y desarrollo de software para pymes en España.
+Copia este encargo y sustituye el dominio por el tuyo:
+
+~~~text
+Ejecuta node cli.mjs www.dmagentic.es --json y guarda la salida en informe.json.
+Resume los 3 puntos que conviene revisar primero. Para cada uno cita la comprobación,
+explica qué ha observado realmente el auditor y cómo verificarías la mejora.
+Separa los problemas detectados de las comprobaciones manuales. Si la ejecución se
+bloquea, explica el motivo. Entrega el informe sin modificar la web ni publicar nada.
+~~~
+
+Si la sesión del agente no tiene acceso a Internet, ejecuta el comando desde tu terminal y abre el archivo `informe.json` con el agente. Puedes usar el mismo encargo a partir de «Resume los 3 puntos».
+
+## Alcance del informe
+
+El auditor lee el HTML inicial de la portada y consulta `robots.txt` y el mapa principal cuando sus reglas lo permiten. No sigue redirecciones ni ejecuta JavaScript de la página. Los resultados describen señales observadas en una portada. La indexación efectiva, las posiciones, las citas en IA y el rendimiento requieren comprobaciones adicionales.
+
+Para ejecutar las pruebas locales, usa `npm test`.
+
+---
+
+Desarrollado por [**DM Agentic**](https://www.dmagentic.es/), desde Sagunto, Valencia. Consultoría de IA, automatización y software a medida para pymes en España.
