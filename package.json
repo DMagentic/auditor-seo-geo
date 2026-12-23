@@ -1,0 +1,15 @@
+{
+  "name": "dm-agentic-auditor-seo-geo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Auditoría de portadas públicas para SEO y búsqueda con IA",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": { "auditor-seo-geo": "cli.mjs" },
+  "scripts": { "test": "node --test" },
+  "dependencies": {
+    "ipaddr.js": "2.2.0",
+    "parse5": "8.1.1",
+    "saxes": "6.0.0"
+  }
+}
