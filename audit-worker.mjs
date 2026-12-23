@@ -1,3 +1,4 @@
+import { exclusions, headingContent } from './audit.mjs';
 import {companies, identifies} from './business.mjs';
 import { parentPort, workerData } from 'node:worker_threads';
 import { SaxesParser } from 'saxes';
@@ -32,11 +33,8 @@ const schema = tags('script').filter(
   (n) => n.a.type?.split(';')[0].trim().toLowerCase() === 'application/ld+json',
 );
 const missing = tags('img').filter((n) => !Object.hasOwn(n.a, 'alt')).length;
-const noindex = /\b(noindex|none)\b/i.test(
-  [...meta('robots'), ...meta('googlebot'), page.header]
-    .join(' ')
-    .replace(/max-image-preview\s*:\s*none/gi, ''),
-);
+const blocked = exclusions(page.header, meta, bots.map(([name]) => name));
+const h1 = tags('h1');
 const checks = [];
 const origin = 'https://' + host;
 const base = URL.parse(tags('base').find((n) => n.a.href)?.a.href || '/', origin)?.href || origin;
@@ -55,9 +53,9 @@ function item(title, ok, good, bad) {
 }
 item(
   'Directivas de indexación',
-  !noindex,
-  'No se ha detectado una orden de exclusión.',
-  'Se detectó noindex o none. Revisa su alcance y si la exclusión es intencionada.',
+  !blocked.length,
+  'Sin exclusión detectada para los robots revisados.',
+  'Se detectó noindex o none para ' + blocked.join(', ') + '. Confirma si es intencionado.',
 );
 item(
   'Título',
@@ -73,9 +71,9 @@ item(
 );
 item(
   'Encabezado principal',
-  tags('h1').length === 1,
-  'Hay un H1.',
-  'Hay ' + tags('h1').length + ' H1. Revisa si la jerarquía se entiende.',
+  h1.length === 1 && headingContent(h1[0]),
+  'Hay un H1 con texto o una imagen con texto alternativo.',
+  h1.length === 1 ? 'El H1 está vacío. Describe el tema principal.' : 'Hay ' + h1.length + ' H1. Revisa si la jerarquía se entiende.',
 );
 item(
   'Versión principal',
@@ -127,7 +125,8 @@ else
     'Sin JSON-LD en el HTML inicial. Valora si ayuda a identificar al responsable.',
   );
 for (const [bot, allowed] of bots)
-  item(
+  if (workerData.missingRules) observe(bot, 'robots.txt devolvió HTTP ' + workerData.missingRules + '. Sin reglas disponibles.');
+  else item(
     bot,
     allowed,
     'Sin bloqueo detectado para / en robots.txt.',

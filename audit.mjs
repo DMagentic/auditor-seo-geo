@@ -47,9 +47,9 @@ function read(host, ip, path, signal) {
       },
       (res) => {
         const type = res.headers['content-type'] || '';
-        if (path === '/robots.txt' && res.statusCode === 404) {
+        if (path === '/robots.txt' && [404, 410].includes(res.statusCode)) {
           res.destroy();
-          return ok({ body: '' });
+          return ok({ body: '', missing: res.statusCode });
         }
         if (
           res.statusCode !== 200 ||
@@ -73,7 +73,7 @@ function read(host, ip, path, signal) {
           bufs.push(chunk);
         });
         res.on('end', () =>
-          ok({ body: Buffer.concat(bufs).toString('utf8'), header: res.headers['x-robots-tag'] || '' }),
+          ok({ body: Buffer.concat(bufs).toString('utf8'), header: res.headersDistinct['x-robots-tag'] || [] }),
         );
       },
     );
@@ -88,8 +88,10 @@ export async function inspect(input) {
     new Promise((_, fail) => signal.addEventListener('abort', () => fail(Error()), { once: true })),
   ]);
   if (!ips.length || !ips.every(publicIP)) throw Error();
-  const robots = await read(host, ips[0], '/robots.txt', signal);
-  if (!robotsPermite(robots.body, 'DMAgenticAudit')) throw Error();
+  const robots = await read(host, ips[0], '/robots.txt', signal).catch(() => {
+    throw new RobotsError('No se pudo leer robots.txt. La auditoría se detuvo antes de consultar la portada.');
+  });
+  if (!robotsPermite(robots.body, 'DMAgenticAudit')) throw new RobotsError('robots.txt restringe el acceso del auditor a la portada.');
   const page = await read(host, ips[0], '/', signal);
   // Only the fixed local path, never follow destinations supplied in a document.
   const allowed = robotsPermite(robots.body, 'DMAgenticAudit', '/sitemap.xml');
@@ -105,7 +107,7 @@ export async function inspect(input) {
   return new Promise((ok, fail) => {
     const worker = new Worker(new URL('./audit-worker.mjs', import.meta.url), {
       execArgv: [],
-      workerData: { page, host, bots, map: map?.body, allowed },
+      workerData: { page, host, bots, missingRules: robots.missing, map: map?.body, allowed },
       resourceLimits: { maxOldGenerationSizeMb: 80 },
     });
     const timer = setTimeout(() => {
@@ -159,4 +161,42 @@ function coincide(rule, path) {
   }
   const rest = path.slice(at);
   return end ? rest.endsWith(parts.at(-1)) : rest.includes(parts.at(-1));
+}
+
+export class RobotsError extends Error {}
+
+// Separate header fields reset the scope. Commas within a field inherit it.
+export function exclusions(header, meta, agents) {
+  const found = new Set();
+  const names = new Map(agents.map(name => [name.toLowerCase(), name]));
+  const excludes = value => /(?:^|[\s,])(noindex|none)(?=$|[\s,])/i.test(
+    value.replace(/max-image-preview\s*:\s*none\b/gi, '')
+  );
+  for (const [key, name] of [['robots', 'todos'], ...names]) {
+    if (meta(key).some(excludes)) found.add(name);
+  }
+  for (const line of [header ?? ''].flat()) {
+    let scope = 'todos';
+    for (let part of line.split(',')) {
+      const prefix = part.trim().toLowerCase().match(/^([a-z0-9_*-]+)\s*:/);
+      if (prefix && !['max-image-preview','max-video-preview','max-snippet','unavailable_after'].includes(prefix[1])) {
+        scope = prefix[1] === '*' ? 'todos' : names.get(prefix[1]);
+        part = part.slice(part.indexOf(':') + 1);
+      }
+      if (scope && excludes(part)) found.add(scope);
+    }
+  }
+  return [...found];
+}
+
+export function headingContent(node) {
+  const pending = [node];
+  while (pending.length) {
+    const n = pending.pop();
+    if (['script','style','template','noscript'].includes(n.tagName)) continue;
+    if (n.nodeName === '#text' && n.value.trim()) return true;
+    if (n.tagName === 'img' && n.attrs.some(a => a.name === 'alt' && a.value.trim())) return true;
+    for (const child of n.childNodes || []) pending.push(child);
+  }
+  return false;
 }

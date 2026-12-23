@@ -34,7 +34,7 @@ Ejemplo de salida real al auditar la web de DM Agentic:
 ~~~text
 Auditoría de portada · www.dmagentic.es
 [Correcto] Título: Hay un título en la cabecera.
-[Correcto] Encabezado principal: Hay un H1.
+[Correcto] Encabezado principal: Hay un H1 con texto o una imagen con texto alternativo.
 [Correcto] Identidad de empresa: Hay nombre y la URL coincide con el dominio consultado.
 ~~~
 
@@ -94,3 +94,11 @@ Para ejecutar las pruebas locales, usa `npm test`.
 ---
 
 Desarrollado por [**DM Agentic**](https://www.dmagentic.es/), desde Sagunto, Valencia. Consultoría de IA, automatización y software a medida para pymes en España.
+
+### Cómo interpretar los avisos
+
+El auditor distingue las órdenes generales de las dirigidas a un robot concreto. Un H1 vacío requiere revisión. Si robots.txt devuelve 404 o 410, continúa e indica que faltan reglas. Si el servidor deniega el acceso, limita las peticiones o falla, se detiene antes de consultar la portada.
+
+### Licencia
+
+Este repositorio es público y actualmente no incluye una licencia de código abierto. Para consultas sobre redistribución o integración del código, escribe a hola@dmagentic.es.

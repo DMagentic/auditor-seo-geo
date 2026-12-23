@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { domain, inspect } from './audit.mjs';
+import { domain, inspect, RobotsError } from './audit.mjs';
 
 const usage = 'Uso: node cli.mjs www.ejemplo.es [--json]';
 try {
@@ -18,7 +18,8 @@ try {
     } catch {
       throw Error('Indica el dominio HTTPS final, sin rutas ni puertos.');
     }
-    const checks = await inspect(host).catch(() => {
+    const checks = await inspect(host).catch(error => {
+      if (error instanceof RobotsError) throw error;
       throw Error('No se pudo auditar la portada. Comprueba el dominio, HTTPS y robots.txt. El auditor no sigue redirecciones.');
     });
     if (values.json) console.log(JSON.stringify({ host, checks }, null, 2));
